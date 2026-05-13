@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Kalkulator Vasopressor</title>
+
+  <meta name="theme-color" content="#1565c0">
+  <meta name="description" content="Kalkulator syringe pump norepinephrine, dopamin dan dobutamin">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      background:#eaf4ff;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+      color:#123;
+    }
+
+    .container{
+      width:100%;
+      max-width:430px;
+      background:white;
+      border-radius:24px;
+      padding:28px;
+      box-shadow:0 12px 30px rgba(0,0,0,0.08);
+      border:1px solid #d7e8ff;
+    }
+
+    .title{
+      text-align:center;
+      margin-bottom:25px;
+    }
+
+    .title h1{
+      font-size:25px;
+      color:#1565c0;
+      margin-bottom:8px;
+    }
+
+    .title p{
+      color:#5c6f82;
+      font-size:14px;
+    }
+
+    label{
+      display:block;
+      margin-bottom:8px;
+      margin-top:18px;
+      font-weight:bold;
+      color:#24496d;
+    }
+
+    select,input{
+      width:100%;
+      padding:14px;
+      border-radius:14px;
+      border:1px solid #c8def7;
+      outline:none;
+      font-size:16px;
+      background:#f8fbff;
+    }
+
+    select:focus,
+    input:focus{
+      border-color:#2196f3;
+    }
+
+    .button-group{
+      display:flex;
+      gap:10px;
+      margin-top:25px;
+    }
+
+    button{
+      flex:1;
+      padding:15px;
+      border:none;
+      border-radius:14px;
+      font-size:16px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.2s;
+    }
+
+    .btn-hitung{
+      background:#1976d2;
+      color:white;
+    }
+
+    .btn-hitung:hover{
+      background:#1565c0;
+    }
+
+    .btn-reset{
+      background:#e3f2fd;
+      color:#1565c0;
+    }
+
+    .btn-reset:hover{
+      background:#d3ebff;
+    }
+
+    .result{
+      margin-top:25px;
+      background:#f5faff;
+      border:1px solid #d6ebff;
+      border-radius:18px;
+      padding:22px;
+      text-align:center;
+    }
+
+    .result h2{
+      font-size:16px;
+      color:#4a6785;
+      margin-bottom:10px;
+    }
+
+    .result .value{
+      font-size:34px;
+      font-weight:bold;
+      color:#0d47a1;
+    }
+
+    .formula{
+      margin-top:18px;
+      font-size:12px;
+      color:#6c7f91;
+      line-height:1.6;
+    }
+
+    .watermark{
+      margin-top:25px;
+      text-align:center;
+      font-size:12px;
+      color:#8aa2bb;
+    }
+
+    .badge{
+      background:#e3f2fd;
+      color:#1565c0;
+      padding:8px 14px;
+      border-radius:999px;
+      font-size:12px;
+      display:inline-block;
+      margin-bottom:18px;
+    }
+
+    @media(max-width:480px){
+      .container{
+        padding:22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="title">
+      <div class="badge">PWA Offline Mode</div>
+      <h1>Kalkulator Syringe Pump</h1>
+      <p>Norepinephrine • Dopamin • Dobutamin</p>
+    </div>
+
+    <label>Pilih Obat</label>
+    <select id="obat">
+      <option value="norepi">Norepinephrine</option>
+      <option value="dopamin">Dopamin</option>
+      <option value="dobutamin">Dobutamin</option>
+    </select>
+
+    <label>Berat Badan (kg)</label>
+    <input type="number" id="bb" placeholder="Contoh: 60">
+
+    <label>Dosis (mcg/kgBB/min)</label>
+    <input type="number" step="0.01" id="dosis" placeholder="Contoh: 0.1">
+
+    <div class="button-group">
+      <button class="btn-hitung" onclick="hitung()">Hitung</button>
+      <button class="btn-reset" onclick="resetForm()">Reset</button>
+    </div>
+
+    <div class="result">
+      <h2>Kecepatan Syringe Pump</h2>
+      <div class="value" id="hasil">0 mL/jam</div>
+
+      <div class="formula" id="formulaText">
+        Rumus akan tampil di sini
+      </div>
+    </div>
+
+    <div class="watermark">
+      made by ardikrisna
+    </div>
+
+  </div>
+
+  <script>
+
+    function hitung() {
+
+      const obat = document.getElementById("obat").value;
+      const bb = parseFloat(document.getElementById("bb").value);
+      const dosis = parseFloat(document.getElementById("dosis").value);
+
+      if(isNaN(bb) || isNaN(dosis) || bb <= 0 || dosis <= 0){
+        alert("Masukkan berat badan dan dosis dengan benar.");
+        return;
+      }
+
+      let hasil = 0;
+      let formula = "";
+
+      if(obat === "norepi"){
+        hasil = ((dosis * bb * 60) / 80);
+        formula = "Rumus Norepinephrine = (dosis × BB × 60) ÷ 80";
+      }
+
+      else if(obat === "dopamin"){
+        hasil = ((dosis * bb * 60) / 4000);
+        formula = "Rumus Dopamin = (dosis × BB × 60) ÷ 4000";
+      }
+
+      else if(obat === "dobutamin"){
+        hasil = ((dosis * bb * 60) / 5000);
+        formula = "Rumus Dobutamin = (dosis × BB × 60) ÷ 5000";
+      }
+
+      document.getElementById("hasil").innerHTML =
+        hasil.toFixed(2) + " mL/jam";
+
+      document.getElementById("formulaText").innerHTML =
+        formula;
+    }
+
+    function resetForm(){
+      document.getElementById("bb").value = "";
+      document.getElementById("dosis").value = "";
+      document.getElementById("hasil").innerHTML = "0 mL/jam";
+      document.getElementById("formulaText").innerHTML = "Rumus akan tampil di sini";
+      document.getElementById("obat").selectedIndex = 0;
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+
+  </script>
+
+</body>
+</html>
